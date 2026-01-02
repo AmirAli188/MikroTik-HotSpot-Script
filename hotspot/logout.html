@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <title>Logged Out</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        function setLanguage(lang) {
+            localStorage.setItem('wifi_lang', lang);
+            document.body.className = lang === 'fa' ? 'rtl' : '';
+        }
+        function toggleLanguage() {
+            var current = localStorage.getItem('wifi_lang') || 'en';
+            setLanguage(current === 'en' ? 'fa' : 'en');
+        }
+        window.onload = function() { setLanguage(localStorage.getItem('wifi_lang') || 'en'); }
+
+        function openLogin() {
+            if (window.name != 'hotspot_logout') return true;
+            open('$(link-login)', '_blank', '');
+            window.close();
+            return false;
+        }
+    </script>
+</head>
+<body>
+<div class="lang-switch" onclick="toggleLanguage()">
+        <span class="lang-en">فارسی 🇮🇷</span>
+        <span class="lang-fa">English 🇬🇧</span>
+    </div>
+
+    <div class="main">
+        <div class="wrap">
+            <h1>
+                <span class="lang-en">Logged Out</span>
+                <span class="lang-fa">خروج موفق</span>
+            </h1>
+            <p class="info">
+                <span class="lang-en">We hope to see you again soon.</span>
+                <span class="lang-fa">امیدواریم دوباره شما را ببینیم.</span>
+            </p>
+
+            <table>
+                <tr>
+                    <td><span class="lang-en">Username</span><span class="lang-fa">نام کاربری</span></td>
+                    <td>$(username)</td>
+                </tr>
+                <tr>
+                    <td><span class="lang-en">Duration</span><span class="lang-fa">مدت استفاده</span></td>
+                    <td>$(uptime)</td>
+                </tr>
+                <tr>
+                    <td><span class="lang-en">Data Used</span><span class="lang-fa">مصرف دیتا</span></td>
+                    <td>$(bytes-in-nice) / $(bytes-out-nice)</td>
+                </tr>
+            </table>
+
+            <form action="$(link-login)" name="login" onSubmit="return openLogin()">
+                <button type="submit">
+                    <span class="lang-en">Log In Again</span>
+                    <span class="lang-fa">ورود مجدد</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

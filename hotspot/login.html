@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <title>Wifi Access</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        function setLanguage(lang) {
+            localStorage.setItem('wifi_lang', lang);
+            document.body.className = lang === 'fa' ? 'rtl' : '';
+            
+            // آپدیت پلیس هولدرها بدون ریلود صفحه
+            var userInp = document.querySelector('input[name="username"]');
+            var passInp = document.querySelector('input[name="password"]');
+            if(userInp) userInp.placeholder = lang === 'fa' ? 'Username' : 'Username';
+            if(passInp) passInp.placeholder = lang === 'fa' ? 'Password' : 'Password';
+        }
+
+        function toggleLanguage() {
+            var current = localStorage.getItem('wifi_lang') || 'en';
+            setLanguage(current === 'en' ? 'fa' : 'en');
+        }
+
+        window.onload = function() {
+            setLanguage(localStorage.getItem('wifi_lang') || 'en');
+        }
+    </script>
+</head>
+<body>
+
+    $(if chap-id)
+    <form name="sendin" action="$(link-login-only)" method="post" style="display:none">
+        <input type="hidden" name="username" />
+        <input type="hidden" name="password" />
+        <input type="hidden" name="dst" value="$(link-orig)" />
+        <input type="hidden" name="popup" value="true" />
+    </form>
+    <script src="/md5.js"></script>
+    <script>
+        function doLogin() {
+            document.sendin.username.value = document.login.username.value;
+            document.sendin.password.value = hexMD5('$(chap-id)' + document.login.password.value + '$(chap-challenge)');
+            document.sendin.submit();
+            return false;
+        }
+    </script>
+    $(endif)
+
+
+
+    <div class="main">
+        <div class="wrap">
+            <div class="logo-container">
+                <span class="Header" style="">Shagzai</span>
+                <p class="subtitle">Wireless Network</p>
+            </div>
+            <p class="owner">HAJI MUNEER SHAGZAI</p>
+            <h1>
+                <span class="lang-en">Shagzai WiFi Login</span>
+            </h1>
+            <div class="network-stat" id="network-stats" style="margin-top: 20px; padding: 5px;margin-bottom: 10px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 13px; color: #555; text-align: center;">
+
+                <!-- Connection Section -->
+
+                    <div>
+ <!--                       <span id="stat-signal-val" style="font-weight:bold; color:#333;"></span> -->
+                        <p id="stat-quality" style="margin-left:5px; padding: 2px 6px; border-radius: 4px; font-size: 11px; color: white; background-color: #999;">checking</p>
+                        <strong>Connection</strong>
+                    </div>
+                <!-- Ping Section -->
+                    <div>
+                        <p id="stat-ping" style="color: black; font-weight: bold; font-family: monospace; font-size: 14px;">checking...</p>
+                        <strong style="margin-left: 1px;">Ping</strong>
+                    </div>
+                <!-- Signal Section -->
+                    <div>
+                        <p id="stat-signal-val" style="color: black; font-weight: bold; font-family: monospace; font-size: 14px;">checking...</p>
+                        <strong style="margin-left: 1px;">Signal</strong>
+                    </div>
+            </div>
+
+
+            <form name="login" action="$(link-login-only)" method="post" $(if chap-id) onSubmit="return doLogin()" $(endif)>
+                <input type="hidden" name="dst" value="$(link-orig)" />
+                <input type="hidden" name="popup" value="true" />
+
+                <label>
+                    <input name="username" type="text" placeholder="Username" style="background-color: white" required />
+                </label>
+
+                <label>
+                    <input name="password" type="password" placeholder="Password" style="background-color: white" required />
+                </label>
+
+
+                <button type="submit">
+                    <span class="lang-en">Connect Now</span>
+                </button>
+            </form>
+
+
+            <div class="bt">
+                <span style="color: #51F13B ;font-weight: 600;" class="lang-en">
+                    WhatsApp : <a style="color:#1e6fd9;font-weight: 600;text-decoration: underline;color: #5F04CD" href="#">03011113352</a>
+                </span>
+
+                <span style=" font-size: 10px ;color: #999999;margin-top: 5px" class="lang-en" >
+                    Shagzai Wireless Internet * Support: <a style="text-decoration: underline;color: #5F04CD" href="#">03011113352</a>
+                </span>
+            </div>
+        </div>
+    </div>
+<script type="text/javascript">
+    var userMac = "$(mac)"; 
+    
+    function fetchStats() {
+        var jsonFile = "status_" + userMac + ".json?r=" + Math.random();
+
+        fetch(jsonFile)
+            .then(response => {
+                if (!response.ok) throw new Error("Not ready");
+                return response.json();
+            })
+            .then(data => {
+                // Update Ping
+                document.getElementById('stat-ping').innerText = data.ping;
+
+                // Update Signal Number
+                document.getElementById('stat-signal-val').innerText = (130-(-1*data.signal)) + " %";
+                
+                // Update Quality Label & Color
+                var qSpan = document.getElementById('stat-quality');
+                qSpan.innerText = data.quality;
+                
+                // Color Logic based on text
+                if (data.quality === "Excellent") {
+                    qSpan.style.backgroundColor = "#28a745"; // Green
+                } else if (data.quality === "Good") {
+                    qSpan.style.backgroundColor = "#17a2b8"; // Blue
+                } else if (data.quality === "Fair") {
+                    qSpan.style.backgroundColor = "#ffc107"; // Yellow/Orange
+                    qSpan.style.color = "#333"; // Dark text for yellow bg
+                } else if (data.quality === "Poor") {
+                    qSpan.style.backgroundColor = "#dc3545"; // Red
+                } else {
+                    qSpan.style.backgroundColor = "#6c757d"; // Grey
+                }
+            })
+            .catch(error => {
+                // console.log("Waiting...");
+            });
+    }
+
+    // Update every 2 seconds
+    setInterval(fetchStats, 2000);
+    fetchStats(); 
+</script>
+</body>
+</html>

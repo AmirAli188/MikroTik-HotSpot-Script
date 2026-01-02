@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    $(if refresh-timeout)
+    <meta http-equiv="refresh" content="$(refresh-timeout-secs)">
+    $(endif)
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <title>Wifi Status</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+    // مدیریت زبان
+    function setLanguage(lang) {
+        localStorage.setItem('wifi_lang', lang);
+        document.body.className = lang === 'fa' ? 'rtl' : '';
+    }
+    function toggleLanguage() {
+        var current = localStorage.getItem('wifi_lang') || 'en';
+        setLanguage(current === 'en' ? 'fa' : 'en');
+    }
+    window.onload = function() {
+        setLanguage(localStorage.getItem('wifi_lang') || 'en');
+        $(if advert-pending == 'yes') openAdvert(); $(endif)
+    }
+
+    // پاپ آپ تبلیغات
+    $(if advert-pending == 'yes')
+        var popup = '';
+        function focusAdvert() { if (window.focus) popup.focus(); }
+        function openAdvert() {
+            popup = open('$(link-advert)', 'hotspot_advert', '');
+            setTimeout("focusAdvert()", 1000);
+        }
+    $(endif)
+    
+    function openLogout() {
+        if (window.name != 'hotspot_status') return true;
+        open('$(link-logout)', 'hotspot_logout', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=280,height=250');
+        window.close();
+        return false;
+    }
+    </script>
+</head>
+<body>
+
+
+    <div class="main">
+        <div class="wrap">
+            <div class="logo-container">
+                <span class="Header" style="">Shagzai</span>
+                <p class="subtitle">Wireless Network</p>
+            </div>
+            <p class="owner">HAJI MUNEER SHAGZAI</p>
+            $(if login-by == 'trial')
+                <h1>
+                    <span class="lang-en">Hi, Guest!</span>
+                </h1>
+            $(elif login-by != 'mac')
+                <h1>
+                    <span class="lang-en">Hi,</span> $(username)
+                </h1>
+            $(endif)
+
+            <form action="$(link-logout)" name="logout" onSubmit="return openLogout()">
+                <table>
+                    <tr>
+                        <td><span class="lang-en">IP Address</span></td>
+                        <td>$(ip)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="lang-en">Up / Down</span></td>
+                        <td>$(bytes-in-nice) / $(bytes-out-nice)</td>
+                    </tr>
+                    $(if session-time-left)
+                    <tr>
+                        <td><span class="lang-en">Time Left</span></td>
+                        <td>$(session-time-left)</td>
+                    </tr>
+                    $(else)
+                    <tr>
+                        <td><span class="lang-en">Connected</span></td>
+                        <td>$(uptime)</td>
+                    </tr>
+                    $(endif)
+                    $(if blocked == 'yes')
+                    <tr>
+                        <td><span class="lang-en">Status</span></td>
+                        <td><a href="$(link-advert)" target="hotspot_advert">Ad required</a></td>
+                    </tr>
+                    $(endif)
+                </table>
+
+                $(if login-by-mac != 'yes')
+                <button type="submit" class="btn-danger">
+                    <span class="lang-en">Log out</span>
+                </button>
+                $(endif)
+            </form>
+        </div>
+    </div>
+</body>
+</html>

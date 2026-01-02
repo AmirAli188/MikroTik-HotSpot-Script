@@ -1,0 +1,303 @@
+/* style.css - Fixed & Responsive */
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+:root {
+    --primary-color: #2575fc;
+    --primary-gradient: linear-gradient(to right, #3A75F0 0%, #0F48C2 100%);
+    --bg-gradient: linear-gradient(135deg, #666666 0%, #666666 100%);
+    --card-bg: #ffffff;
+    --text-color: #333;
+    --text-muted: #777;
+    --border-radius: 16px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent; /* حذف هایلایت آبی در موبایل */
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-image: var(--bg-gradient);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: var(--text-color);
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* --- تنظیمات زبان و راست‌چین --- */
+
+/* وقتی کلاس rtl به بادی اضافه شود */
+body.rtl {
+    font-family: 'Vazirmatn', sans-serif !important;
+    direction: rtl; 
+    text-align: right;
+}
+
+/* مدیریت نمایش متن‌ها */
+.lang-fa { display: none; }
+.lang-en { display: block; }
+
+body.rtl .lang-fa { display: block; }
+body.rtl .lang-en { display: none; }
+
+/* --- دکمه تغییر زبان (ثابت و بدون پرش) --- */
+.lang-switch {
+    position: absolute;
+    top: 25px;
+    right: 25px; /* همیشه سمت راست باشد */
+    background: rgba(255, 255, 255, 0.9);
+    padding: 8px 16px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    z-index: 100;
+    direction: ltr !important; /* جهت دکمه همیشه چپ به راست باشد تا نپرد */
+    user-select: none;
+}
+
+/* در موبایل دکمه کمی کوچکتر و نزدیکتر باشد */
+@media (max-width: 480px) {
+    .lang-switch {
+        top: 15px;
+        right: 15px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+}
+
+.lang-switch:hover {
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+}
+
+.lang-switch:active {
+    transform: translateY(0);
+}
+
+/* --- کارت اصلی --- */
+.main {
+    width: 100%;
+    max-width: 380px; /* عرض استاندارد */
+    position: relative;
+    z-index: 10;
+    border: 2px solid #ffffff;
+    border-radius: 18px;
+}
+
+.wrap {
+    background: var(--card-bg);
+    padding: 2.5rem 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    text-align: center; /* پیش فرض وسط */
+    animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    width: 100%;
+}
+
+/* در حالت فارسی هم وسط چین بماند، مگر اینکه بخواهید متن راست چین شود */
+body.rtl .wrap {
+    text-align: center; 
+}
+
+
+
+.Header{
+    color: #1e6fd9;
+    font-weight: 700;
+    font-size: 32px;
+    object-fit: contain;
+
+}
+.subtitle{
+    text-align: center;
+    color:#666;
+    font-size: 14px;
+    object-fit: contain;
+    margin-bottom: 3px;
+}
+.owner{
+    text-align: center;
+    color:#1e6fd9;
+    font-weight: 600;
+    object-fit: contain;
+    margin:12px 0;
+}
+
+/* تایپوگرافی */
+h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-align: center;
+    color: #1e6fd9;
+    line-height: 1.4;
+}
+
+p.info {
+    font-size: 0.9rem;
+    color: #2575fc;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    min-height: 3rem; /* ارتفاع حداقل برای جلوگیری از پرش متن ارور */
+}
+.network-stat{
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+    margin:20px 0;
+}
+
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+/* فرم ها */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+label {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+/* آیکون های ورودی */
+.ico {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    opacity: 0.4;
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+/* حالت انگلیسی (چپ) */
+body:not(.rtl) .ico { left: 15px; }
+/* حالت فارسی (راست) */
+body.rtl .ico { right: 15px; left: auto; }
+
+/* اینپوت ها */
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    height: 50px; /* ارتفاع ثابت */
+    border: 2px solid #eef2f7;
+    border-radius: 12px;
+    font-size: 1rem;
+    background: #f9fbfd;
+    transition: 0.3s;
+    outline: none;
+    color: #333;
+    font-family: inherit;
+}
+
+/* پدینگ در انگلیسی */
+body:not(.rtl) input[type="text"],
+body:not(.rtl) input[type="password"] {
+    padding: 0 15px 0 45px;
+    text-align: left;
+}
+
+/* پدینگ در فارسی */
+body.rtl input[type="text"],
+body.rtl input[type="password"] {
+    padding: 0 45px 0 15px;
+    text-align: right;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+    border-color: var(--primary-color);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(37, 117, 252, 0.1);
+}
+
+/* دکمه ها */
+button, input[type="submit"] {
+    background-image: var(--primary-gradient);
+    color: white;
+    border: none;
+    height: 50px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    width: 100%;
+    font-family: inherit;
+    margin-top: 5px;
+}
+
+button:active, input[type="submit"]:active {
+    transform: scale(0.98);
+}
+
+.btn-danger {
+    background-image: linear-gradient(to right, #cb2d3e 0%, #ef473a 100%);
+}
+
+/* فوتر */
+.bt {
+    text-align: center;
+    margin-top: 6px;
+    padding-top: 5px;
+}
+
+/* جداول */
+table {
+    width: 100%;
+    margin: 15px 0;
+    border-collapse: collapse;
+}
+table td {
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f1f1;
+    font-size: 0.95rem;
+}
+body:not(.rtl) table td:first-child { text-align: left; color: #666; }
+body:not(.rtl) table td:last-child { text-align: right; font-weight: 600; }
+
+body.rtl table td:first-child { text-align: right; color: #666; }
+body.rtl table td:last-child { text-align: left; font-weight: 600; direction: ltr; }
+
+/* انیمیشن */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ریسپانسیو موبایل */
+@media (max-width: 480px) {
+    body {
+        align-items: flex-start; /* در موبایل بالا قرار بگیرد */
+        padding-top: 60px; /* فضا برای دکمه زبان */
+    }
+    .wrap {
+        padding: 2rem 1.5rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05); /* سایه کمتر در موبایل */
+    }
+    .logo-container img {
+        max-width: 90px;
+    }
+}

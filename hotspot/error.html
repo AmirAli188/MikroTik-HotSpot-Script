@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <title>Error</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        window.onload = function() {
+            var lang = localStorage.getItem('wifi_lang') || 'en';
+            document.body.className = lang === 'fa' ? 'rtl' : '';
+        }
+    </script>
+</head>
+<body>
+    <div class="main">
+        <div class="wrap">
+            <h1 style="color:#e74c3c">
+                <span class="lang-en">Oops!</span>
+            </h1>
+            <p class="info alert">$(error)</p>
+            <form action="$(link-login)" name="login">
+                <button type="submit">
+                    <span class="lang-en">Back to Login</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

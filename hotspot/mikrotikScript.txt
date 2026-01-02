@@ -1,0 +1,93 @@
+# Name: UpdateUserStats
+# Fixed: Clean Ping Format (e.g. 4ms)
+
+:foreach host in=[/ip hotspot host find] do={
+    :local mac [/ip hotspot host get $host mac-address];
+    :local targetIp [/ip hotspot host get $host address];
+    
+    # Use To-Address
+    :local toAddr [/ip hotspot host get $host to-address];
+    :if ([:len $toAddr] > 0) do={ :set targetIp $toAddr; }
+
+    # --- 1. Signal & Quality ---
+    :local signal "N/A";
+    :local quality "Unknown";
+    :local rawSig "";
+    
+    :local regID [/interface wireless registration-table find mac-address=$mac];
+    :if ([:len $regID] > 0) do={
+        :set rawSig [/interface wireless registration-table get $regID signal-strength];
+    }
+    
+    if ([:len $rawSig] > 0) do={
+        :local pos [:find $rawSig "d"];
+        :if ([:typeof $pos] != "nil") do={
+            :set signal [:pick $rawSig 0 $pos];
+        } else={ :set signal $rawSig; }
+    }
+
+    :local sigNum [:tonum $signal];
+    :if ([:typeof $sigNum] != "nil") do={
+        :if ($sigNum > -50) do={ :set quality "Excellent"; }
+        :if ($sigNum <= -50 && $sigNum > -65) do={ :set quality "Good"; }
+        :if ($sigNum <= -65 && $sigNum > -75) do={ :set quality "Fair"; }
+        :if ($sigNum <= -75) do={ :set quality "Poor"; }
+    } else={ :set quality "N/A"; }
+
+    # --- 2. Ping Logic with Formatting ---
+    :local pingTime "Timeout";
+    
+    :if ([:len $targetIp] > 0) do={
+        :local pRes [/ping $targetIp count=2 as-value];
+        :foreach r in=$pRes do={
+            :if ([:typeof ($r->"time")] != "nil") do={
+                :local rawTime ($r->"time");
+                :local timeStr [:tostr $rawTime];
+                
+                # Format: 00:00:00.001824 -> We want ms
+                # Check if it has a dot (usually it does for small times)
+                :local dotPos [:find $timeStr "."];
+                
+                :if ([:typeof $dotPos] != "nil") do={
+                    # Extract milliseconds part (3 digits after dot)
+                    # Example: .001824 -> we take 001
+                    :local msPart [:pick $timeStr ($dotPos+1) ($dotPos+4)];
+                    
+                    # Convert "001" to number 1 to remove leading zeros
+                    :local msNum [:tonum $msPart];
+                    
+                    # If msNum is 0 but we have micro-seconds, show <1ms
+                    :if ($msNum = 0) do={
+                         :set pingTime "<1ms";
+                    } else={
+                         :set pingTime ($msNum . "ms");
+                    }
+                } else={
+                    # No dot? It might be large seconds like 00:00:01
+                    :local secPart [:pick $timeStr 6 8];
+                    :local secNum [:tonum $secPart];
+                    :if ($secNum > 0) do={
+                        :set pingTime ($secNum . "s");
+                    } else={
+                        # Fallback just in case
+                        :set pingTime $timeStr;
+                    }
+                }
+            }
+        }
+    }
+
+    # --- 3. Write JSON ---
+    :local jsonContent ("{\"mac\":\"" . $mac . "\",\"signal\":\"" . $signal . "\",\"quality\":\"" . $quality . "\",\"ping\":\"" . $pingTime . "\"}");
+    :local finalName ("hotspot/status_" . $mac . ".json");
+    :local tempName ($finalName . ".txt");
+
+    :if ([:len [/file find name=$finalName]] > 0) do={
+        /file set $finalName contents=$jsonContent;
+    } else={
+        :do {
+	  /file add name=$finalName contents=$jsonContent;
+          :delay 1s;
+        } on-error={ :log warning "Hotspot Stats: Write Error"; }
+    }
+}
